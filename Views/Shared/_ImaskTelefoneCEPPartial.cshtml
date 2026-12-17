@@ -1,28 +1,23 @@
-﻿<script>
-    var telefoneMask = IMask(
-        document.getElementById('Telefone'), {
-        mask: [
-            {
-                mask: '(00) 0000-0000',
+<script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js"></script>
+<script>
+    const telefoneInput = document.getElementById('Telefone');
+    if (telefoneInput && typeof IMask !== 'undefined') {
+        IMask(telefoneInput, {
+            mask: [
+                { mask: '(00) 0000-0000' },
+                { mask: '(00) 00000-0000' }
+            ],
+            lazy: true,
+            placeholderChar: '_'
+        });
+    }
 
-            },
-            {
-                mask: '(00) 00000-0000'
-            }
-        ],
-        lazy: true,
-        placeholderChar: '_'
-    });
-
-    var cepMask = IMask(
-        document.getElementById('CEP'), {
-        mask: [
-            {
-                mask: '00000-000',
-
-            }
-        ],
-        lazy: true,
-        placeholderChar: '_'
-    });
+    const cepMaskInput = document.getElementById('CEP');
+    if (cepMaskInput && typeof IMask !== 'undefined') {
+        IMask(cepMaskInput, {
+            mask: '00000-000',
+            lazy: true,
+            placeholderChar: '_'
+        });
+    }
 </script>

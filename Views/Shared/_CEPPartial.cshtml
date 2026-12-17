@@ -1,38 +1,46 @@
-﻿<script>
-    function SearchZipCode() {
-        let cep = document.getElementById("CEP").value;
+<script>
+    async function SearchZipCode() {
+        const cepInput = document.getElementById("CEP");
+        const errorMessage = document.getElementById("cep-error");
+        const cep = cepInput.value.replace(/\D/g, "");
 
-        if (cep != "") {
-            let url = "https://brasilapi.com.br/api/cep/v1/" + cep;
+        errorMessage.textContent = "";
+        if (!cep) {
+            return;
+        }
 
-            let req = new XMLHttpRequest();
+        if (cep.length !== 8) {
+            errorMessage.textContent = "Informe um CEP válido com 8 dígitos.";
+            return;
+        }
 
-            req.open("GET", url);
-            req.send();
-
-            // trata a resposta
-            req.onload = function () {
-                if (req.status === 200) {
-                    let address = JSON.parse(req.response);
-
-                    document.getElementById("Logradouro").value = address.street.toUpperCase();
-                    document.getElementById("Bairro").value = address.neighborhood.toUpperCase();
-                    document.getElementById("Cidade").value = address.city.toUpperCase();
-                    document.getElementById("UF").value = address.state.toUpperCase();
-                    ''
-                }
-                else if (req.status === 404) {
-                    alert("CEP ínválido");
-                }
-                else {
-                    alert("Erro ao fazer a requisição");
-                }
+        try {
+            const response = await fetch(`https://brasilapi.com.br/api/cep/v1/${cep}`);
+            if (!response.ok) {
+                errorMessage.textContent = response.status === 404
+                    ? "CEP não encontrado. Confira o número informado."
+                    : "Não foi possível consultar o CEP. Tente novamente.";
+                return;
             }
+
+            const address = await response.json();
+            document.getElementById("Logradouro").value = (address.street ?? "").toUpperCase();
+            document.getElementById("Bairro").value = (address.neighborhood ?? "").toUpperCase();
+            document.getElementById("Cidade").value = (address.city ?? "").toUpperCase();
+            document.getElementById("UF").value = (address.state ?? "").toUpperCase();
+        } catch {
+            errorMessage.textContent = "Falha na consulta do CEP. Verifique sua conexão e tente novamente.";
         }
     }
 
-    window.onload = function () {
-        let address_ZipCode = document.getElementById("CEP");
-        address_ZipCode.addEventListener("blur", SearchZipCode);
+    const cepInput = document.getElementById("CEP");
+    if (cepInput) {
+        const errorMessage = document.createElement("span");
+        errorMessage.id = "cep-error";
+        errorMessage.className = "text-danger d-block";
+        errorMessage.setAttribute("role", "alert");
+        errorMessage.setAttribute("aria-live", "polite");
+        cepInput.insertAdjacentElement("afterend", errorMessage);
+        cepInput.addEventListener("blur", SearchZipCode);
     }
 </script>
